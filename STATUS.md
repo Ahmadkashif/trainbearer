@@ -25,7 +25,7 @@ The criteria are in `docs/PRODUCT.md`. "Journey" is `tests/e2e/journey.spec.ts`,
 
 All run on 2026-12-31 from a clean copy without `node_modules`, except Lighthouse.
 
-- `npm test`: 41 engine and sync tests and 70 API tests pass.
+- `npm test`: 41 engine and sync tests and 73 API tests pass (January 1, 2027).
 - `npm run test:e2e`: 12 of 12 pass (6 journeys at two sizes, axe WCAG 2.1 AA on every page, no sideways scrolling).
 - `npm run typecheck` and `npm run build` pass. `npm ci` reports 0 known vulnerabilities.
 - `docker compose up`: builds, becomes healthy, opens the home page and the sample, and makes a PDF.
