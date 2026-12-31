@@ -1,0 +1,72 @@
+{
+ "date": "2026-12-31",
+ "total": {
+  "cases": 156,
+  "shiftBroke": 92,
+  "planBroke": 0,
+  "bufferBroke": 15,
+  "bufferOver": 295,
+  "bufferTold": 517,
+  "bufferMoved": 653,
+  "shiftOver": 1735,
+  "planOver": 0,
+  "shiftTold": 828,
+  "planTold": 493,
+  "shiftMoved": 1688,
+  "planMoved": 613,
+  "cut": 295,
+  "ms": 6.143929000000014
+ },
+ "each": [
+  {
+   "name": "4 pm ceremony",
+   "from": "https://www.easyweddings.com.au/articles/how-to-plan-the-perfect-wedding-day-timeline/",
+   "items": 22,
+   "cases": 32,
+   "shiftBroke": 16,
+   "planBroke": 0,
+   "shiftTold": 184,
+   "planTold": 106
+  },
+  {
+   "name": "1 pm ceremony",
+   "from": "https://www.marriage.com/advice/readiness/wedding-day-timeline/",
+   "items": 15,
+   "cases": 24,
+   "shiftBroke": 6,
+   "planBroke": 0,
+   "shiftTold": 132,
+   "planTold": 93
+  },
+  {
+   "name": "Two places, 1:30 pm ceremony",
+   "from": "https://www.marriage.com/advice/readiness/wedding-day-timeline/",
+   "items": 16,
+   "cases": 28,
+   "shiftBroke": 7,
+   "planBroke": 0,
+   "shiftTold": 160,
+   "planTold": 78
+  },
+  {
+   "name": "5 pm ceremony",
+   "from": "https://www.zola.com/expert-advice/ultimate-wedding-weekend-timeline",
+   "items": 24,
+   "cases": 36,
+   "shiftBroke": 27,
+   "planBroke": 0,
+   "shiftTold": 180,
+   "planTold": 107
+  },
+  {
+   "name": "Early day, 1 pm ceremony",
+   "from": "https://www.zola.com/expert-advice/ultimate-wedding-weekend-timeline",
+   "items": 22,
+   "cases": 36,
+   "shiftBroke": 36,
+   "planBroke": 0,
+   "shiftTold": 172,
+   "planTold": 109
+  }
+ ]
+}
