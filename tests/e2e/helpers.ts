@@ -17,7 +17,8 @@ export const linkIn = (mail: string) => /https?:\/\/\S+/.exec(mail)![0];
 export async function checkPage(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(", ")}`), page.url()).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${page.url()} scrolls sideways`).toBeLessThanOrEqual(0);
+  // Compare with the size we asked for: a phone zooms out to fit a page that is too wide, so its own innerWidth hides the fault.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), `${page.url()} is wider than the screen`).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
 export async function signUp(page: Page, name = "Owner", workspace = "Corner Shop") {

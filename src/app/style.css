@@ -252,6 +252,8 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 4px 24px; } .site-foot a { color: var(--white); min-height: 44px; display: flex; align-items: center; } .site-foot :focus-visible, .band :focus-visible, .closing :focus-visible { outline-color: var(--candle); }
 
 .print { display: grid; gap: 12px; } .print-table tr { break-inside: avoid; }
+/* Four columns on a phone: smaller text and set widths, so words stay whole and only a very long one breaks. Paper keeps the normal size. */
+@media screen and (max-width: 600px) { .print-table { table-layout: fixed; font-size: 0.8rem; } .print-table th, .print-table td { overflow-wrap: break-word; padding-right: 6px; } .print-table th:nth-child(1) { width: 23%; } .print-table th:nth-child(2) { width: 31%; } .print-table th:nth-child(3) { width: 19%; } }
 @media print { .app-head, .band, .no-print { display: none !important; } body { background: none; font-size: 11pt; } main.app { padding: 0; max-width: none; } }
 
 @media (min-width: 760px) {
