@@ -38,6 +38,7 @@ The timeline is a spreadsheet or document, sent as a PDF. On the day something r
 10. Undo brings back the times before the last change and offers to tell the same suppliers. The history shows who changed what and when.
 11. The plan downloads as a PDF run sheet for everyone or for one supplier, and as a spreadsheet and calendar file.
 12. One workspace can never see another's weddings, suppliers or links. A cancelled link stops working at once.
+13. Once times were sent or answered, only an owner can delete that supplier or the wedding. New times and a changed answer keep the earlier ones in a list.
 
 ## Not in version one
 Client contracts, budgets, guest lists and seating. Reading a photo or scanned PDF of a timeline. Texts sent by us before the owner adds a texting account. Guest messages. A native app. Changing a supplier's own calendar.

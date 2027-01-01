@@ -51,6 +51,8 @@ export const SaveShape = z.object({
   remind: z.boolean().default(false),
 });
 
+/** What a supplier was sent before the last times, and what they said to it. */
+export type Earlier = { times: Item[]; toldAt: string | null; by: string; answer: "ok" | "cant" | null; answerNote: string; answerAt: string | null };
 export type Contact = Supplier & {
   phone: string;
   email: string;
@@ -62,6 +64,12 @@ export type Contact = Supplier & {
   answerAt: string | null;
   link: string;
   linkOff: boolean;
+  /** Times were sent or answered. */
+  kept: boolean;
+  /** Why this person can't delete the supplier, or null. */
+  keep: string | null;
+  /** Newest first. */
+  earlier: Earlier[];
   /** The last message, and whether it left. */
   message: { channel: "email" | "text" | "phone" | "none"; status: "sent" | "saved" | "failed" | "sample" | "todo" | "opened"; text: string; at: string } | null;
 };
@@ -81,6 +89,8 @@ export type Wedding = {
   sample: boolean;
   /** Can the server send texts itself? */
   texts: boolean;
+  /** Why this person can't delete the wedding, or null. */
+  keep: string | null;
 };
 export type SupplierView = {
   wedding: { name: string; date: string; venue: string; facts: string; clock: "12" | "24"; planner: string };

@@ -1,6 +1,6 @@
 # Status
 
-Trainbearer (folder p31-weddingflow), 2026-12-31. Port 5231, tests 5331.
+Trainbearer (folder p31-weddingflow), 2027-01-01. Port 5231, tests 5331.
 
 ## Acceptance criteria
 
@@ -20,17 +20,18 @@ The criteria are in `docs/PRODUCT.md`. "Journey" is `tests/e2e/journey.spec.ts`,
 | 10 | Undo and history | Journey |
 | 11 | PDF, spreadsheet and calendar, for everyone or one supplier | `tests/api/weddings.test.ts`; journey downloads all three |
 | 12 | Workspaces can't see each other, a cancelled link stops at once | `tests/api/isolation.test.ts`, `tests/api/share.test.ts` |
+| 13 | Only an owner deletes what was sent or answered, earlier answers stay | `tests/api/kept.test.ts`; journey "invite a colleague" |
 
 ## Checks
 
-All run on 2026-12-31 from a clean copy without `node_modules`, except Lighthouse.
+All run on January 1, 2027, from a clean copy without `node_modules`. After that run one style rule changed, for the list of earlier answers, and the browser tests ran again.
 
-- `npm test`: 41 engine and sync tests and 82 API tests pass (January 1, 2027).
-- `npm run test:e2e`: 12 of 12 pass (6 journeys at two sizes, axe WCAG 2.1 AA on every page, no sideways scrolling).
+- `npm test`: 89 tests pass.
+- `npm run test:e2e`: 14 of 14 pass (7 tests at two sizes, axe WCAG 2.1 AA on every page, no sideways scrolling).
 - `npm run typecheck` and `npm run build` pass. `npm ci` reports 0 known vulnerabilities.
 - `docker compose up`: builds, becomes healthy, opens the home page and the sample, and makes a PDF.
-- Lighthouse on the production build, just before the last two fixes named below: home page on a phone 98 for performance and 100 for accessibility. Home on a laptop, pricing and method: 100 and 100.
-- Home page weight: about 285 KB before pictures, 417 KB with those a phone loads.
+- Lighthouse on the production build: accessibility 100 on all pages. Performance on a phone, on a busy computer: home 89, 92, 99 and 99 in four runs, the other pages 91 to 100. On a laptop: 100 on all pages.
+- Home page weight: about 277 KB before pictures, 407 KB with those a phone loads.
 - Walked as a new planner on a phone-sized screen, from sign-up to the PDF, with no browser errors. It found two faults, both fixed: a supplier called "Cook and Co" was read as two, and an email that could not be sent looked as if it had been handled. The first has its own test, and the main journey checks the second.
 
 The sample holds three weddings: one coming up with suppliers still to confirm, and one past that ran late, with the history they left. On a phone the site's links are behind a Menu button.
@@ -41,6 +42,7 @@ The sample holds three weddings: one coming up with suppliers still to confirm, 
 - The supplier page asks for news every 30 seconds, and the planner's page every 5. It is not a live connection.
 - Use without a signal needs https (or your own computer) and that the wedding was opened on that phone before.
 - Real email sending (SMTP), Twilio texts and Stripe payments are written but were not tried against the real services, because we have no keys.
+- Answers that were replaced before this list existed are only in the workspace history, not under "Earlier times and answers".
 - A photo or scanned PDF of a timeline can't be read. English only.
 - One server with one SQLite file. It does not spread over several servers.
 

@@ -56,8 +56,9 @@ export function Sheet({ live }: { live: Live }) {
       </section>
       <section aria-labelledby="del">
         <h2 id="del">Delete this wedding</h2>
-        {error === "" && !sure && <button type="button" className="secondary" onClick={() => setSure(true)}>Delete wedding</button>}
-        {sure && <Form button="Yes, delete it" action={async () => { await send(`/api/weddings/${w.id}`, {}, "DELETE"); localStorage.removeItem(`trainbearer:${w.id}`); window.location.assign("/app"); }}><p>This deletes the plan, its history and every supplier link. It can&apos;t be undone.</p><button type="button" className="secondary" autoFocus onClick={() => setSure(false)}>Keep it</button></Form>}
+        {w.keep && <p>{w.keep}</p>}
+        {!w.keep && error === "" && !sure && <button type="button" className="secondary" onClick={() => setSure(true)}>Delete wedding</button>}
+        {!w.keep && sure && <Form button="Yes, delete it" action={async () => { await send(`/api/weddings/${w.id}`, {}, "DELETE"); localStorage.removeItem(`trainbearer:${w.id}`); window.location.assign("/app"); }}><p>This deletes the plan, its history, every supplier link and every answer. It can&apos;t be undone.</p><button type="button" className="secondary" autoFocus onClick={() => setSure(false)}>Keep it</button></Form>}
       </section>
     </div>
   );

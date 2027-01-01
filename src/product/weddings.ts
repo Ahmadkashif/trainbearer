@@ -8,19 +8,21 @@ import { Oops } from "../server/errors.ts";
 import { limit } from "../server/limit.ts";
 import type { Scoped } from "../server/scoped.ts";
 import type { Visit } from "../server/share.ts";
+import { assertFree, keptFrom } from "./kept.ts";
 import { firstLink, linkOf, moveEnd, newLink, switchOff } from "./links.ts";
 import type { Contact, Facts, NewWedding, SaveShape, SupplierShape, SupplierView, Wedding } from "./shapes.ts";
 import { sendText, textsOn } from "./text.ts";
 
-type Row = { id: string; workspace_id: string; name: string; date: string; venue: string; facts: string; clock: "12" | "24"; version: number; items: string; changed_by: string };
+type Row = { id: string; workspace_id: string; name: string; date: string; venue: string; facts: string; clock: "12" | "24"; version: number; items: string; changed_by: string; kept_at: string | null };
 export type SupplierRow = {
   id: string; workspace_id: string; wedding_id: string; name: string; role: string; phone: string; email: string; booked_until: number | null;
   told: string; told_before: string; told_at: string | null; opened_at: string | null;
-  answer: "ok" | "cant" | null; answer_note: string; answer_at: string | null;
+  answer: "ok" | "cant" | null; answer_note: string; answer_at: string | null; kept_at: string | null;
 };
+type EarlierRow = Pick<SupplierRow, "told_at" | "answer" | "answer_note" | "answer_at"> & { supplier_id: string; times: string; told_by: string };
 type MessageRow = { id: string; supplier_id: string; channel: NonNullable<Contact["message"]>["channel"]; status: NonNullable<Contact["message"]>["status"]; text: string; created_at: string };
 /** The parts of a kit workspace that this file needs. */
-export type Who = { id: string; userId: string | null; name: string; userName: string; sample: boolean; data: Scoped; record: (action: string, subject?: string | null, before?: unknown, after?: unknown) => void };
+export type Who = { id: string; role?: string; userId: string | null; name: string; userName: string; sample: boolean; data: Scoped; record: (action: string, subject?: string | null, before?: unknown, after?: unknown) => void };
 
 const now = () => new Date().toISOString();
 /** "2027-01-03" for "2027-01-04". */
@@ -64,12 +66,14 @@ export function readWedding(ws: Who, id: string): Wedding {
   const last = new Map<string, MessageRow>();
   for (const m of db().prepare("select * from message where workspace_id = ? and wedding_id = ? order by created_at, rowid").all(w.workspace_id, id) as MessageRow[]) last.set(m.supplier_id, m);
   const two = db().prepare("select label, items from revision where workspace_id = ? and wedding_id = ? and items is not null order by version desc limit 2").all(w.workspace_id, id) as { label: string; items: string }[];
+  const before = db().prepare("select * from earlier where workspace_id = ? and wedding_id = ? order by rowid desc").all(w.workspace_id, id) as EarlierRow[];
   return {
     id, name: w.name, date: w.date, venue: w.venue, facts: w.facts, clock: w.clock, version: w.version, by: w.changed_by,
     items: JSON.parse(w.items),
     previous: two[1] ? { label: two[0].label, items: JSON.parse(two[1].items) } : null,
     sample: ws.sample,
     texts: textsOn() && !ws.sample,
+    keep: keptFrom(ws, w),
     suppliers: suppliersOf(ws.data, id).map((s) => {
       const link = linkOf(ws, s.id);
       const m = last.get(s.id);
@@ -77,6 +81,8 @@ export function readWedding(ws: Who, id: string): Wedding {
         id: s.id, name: s.name, role: s.role, phone: s.phone, email: s.email, bookedUntil: s.booked_until ?? undefined,
         told: JSON.parse(s.told), toldAt: s.told_at, openedAt: s.opened_at, answer: s.answer, answerNote: s.answer_note, answerAt: s.answer_at,
         link: link ?? "", linkOff: !link,
+        kept: !!s.kept_at, keep: keptFrom(ws, s, s.name),
+        earlier: before.filter((e) => e.supplier_id === s.id).map((e) => ({ times: JSON.parse(e.times), toldAt: e.told_at, by: e.told_by, answer: e.answer, answerNote: e.answer_note, answerAt: e.answer_at })),
         message: m ? { channel: m.channel, status: m.status, text: m.text, at: m.created_at } : null,
       };
     }),
@@ -153,9 +159,20 @@ export function changeFacts(ws: Who, id: string, given: Partial<z.output<typeof 
   ws.record("wedding.changed", w.name, pick(old), pick(w));
 }
 
+export function removeWedding(ws: Who, id: string) {
+  db().transaction(() => {
+    const w = ws.data.get<Row>("wedding", id, "That wedding");
+    assertFree(ws, w);
+    ws.data.remove("wedding", id);
+    ws.record("wedding.deleted", w.name);
+  })();
+}
+
 export function removeSupplier(ws: Who, id: string) {
   db().transaction(() => {
-    const s = ws.data.remove<SupplierRow>("supplier", id, "That supplier");
+    const s = ws.data.get<SupplierRow>("supplier", id, "That supplier");
+    assertFree(ws, s, s.name);
+    ws.data.remove("supplier", id);
     const w = ws.data.get<Row>("wedding", s.wedding_id);
     const old = JSON.parse(w.items) as Item[];
     ws.record("supplier.deleted", `${w.name}: ${s.name}`);

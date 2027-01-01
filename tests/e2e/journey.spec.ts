@@ -143,6 +143,41 @@ test("invite a colleague, reset the password, export and delete", async ({ page,
   await theirs.getByLabel("Password").fill(password);
   await theirs.getByRole("button", { name: "Create account and join" }).click();
   await expect(theirs.getByRole("link", { name: /Kim and Lee/ })).toBeVisible();
+  // Times are sent, answered and sent again. From then on the colleague can't delete that supplier or the wedding, and sees what was said before.
+  await page.goto("/app"); await page.getByRole("link", { name: /Kim and Lee/ }).click();
+  await tab(page, "Suppliers");
+  await page.getByRole("button", { name: "Tell 8 suppliers" }).click();
+  await expect(page.getByText("Email is off, not sent").first()).toBeVisible();
+  const film = await other.newPage();
+  await film.goto(linkIn(lastMail("hours@example.com")));
+  await film.getByRole("button", { name: "I can't make this" }).click();
+  await film.getByLabel(/need to know/).fill("We leave at 5:15");
+  await film.getByRole("button", { name: "Send" }).click();
+  await expect(film.getByText("You said you can't make these times")).toBeVisible();
+  await film.getByRole("button", { name: "OK, I have these times" }).click();
+  await expect(film.getByText("You confirmed these times")).toBeVisible();
+  await theirs.getByRole("link", { name: /Kim and Lee/ }).click();
+  await tab(theirs, "Suppliers");
+  await theirs.getByRole("button", { name: "Link and details for Small Hours" }).click();
+  await expect(theirs.getByText("Times were sent to Small Hours, so their record is kept. Only an owner can delete it. Ask Owner.")).toBeVisible();
+  await expect(theirs.getByRole("button", { name: "Delete Small Hours" })).toHaveCount(0);
+  await theirs.getByText("Earlier times and answers (1)").click();
+  await expect(theirs.getByText("We leave at 5:15")).toBeVisible();
+  const [what, sent] = await Promise.all([theirs.locator(".history strong").first().boundingBox(), theirs.locator(".history li").first().getByText(/^Sent on/).boundingBox()]); expect(sent!.y).toBeGreaterThanOrEqual(what!.y + what!.height - 1); // one under the other, or a phone squeezes them
+  await checkPage(theirs);
+  await tab(theirs, "Run sheet");
+  await expect(theirs.getByText("Times were sent to suppliers of this wedding, so it is kept. Only an owner can delete it. Ask Owner.")).toBeVisible();
+  await expect(theirs.getByRole("button", { name: "Delete wedding" })).toHaveCount(0);
+  await checkPage(theirs);
+  // The owner is told what goes, and can.
+  await page.getByRole("button", { name: "Link and details for Small Hours" }).click();
+  await page.getByRole("button", { name: "Delete Small Hours" }).click();
+  await expect(page.getByText("The times you sent them and their answers go too.")).toBeVisible();
+  await checkPage(page);
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(page.getByRole("button", { name: "Link and details for Small Hours" })).toHaveCount(0);
+  await film.reload();
+  await expect(film.getByRole("heading", { name: "This link does not work any more" })).toBeVisible();
   await theirs.goto("/app/settings");
   await expect(theirs.getByRole("button", { name: "Delete workspace" })).toHaveCount(0);
   await expect(theirs.getByText("Pacific. An owner can change it.")).toBeVisible(); await expect(theirs.getByRole("combobox", { name: "Time zone" })).toHaveCount(0);

@@ -12,6 +12,7 @@ Re-plans a wedding day when something runs late, and gives every supplier their 
 4. On the day, tap how late it is, look at the choices and their costs, and tap "Tell 5 suppliers". Only suppliers whose own times changed are told.
 5. It works without a signal once the page was opened on that phone. Changes and emails wait, and go out once each.
 6. Undo, history, and run sheets as PDF, spreadsheet, calendar file or print.
+7. Once times were sent, only an owner can delete that supplier or the wedding. Earlier times and answers stay in a list.
 
 ## Run it
 
