@@ -23,6 +23,8 @@ type MessageRow = { id: string; supplier_id: string; channel: NonNullable<Contac
 export type Who = { id: string; userId: string | null; name: string; userName: string; sample: boolean; data: Scoped; record: (action: string, subject?: string | null, before?: unknown, after?: unknown) => void };
 
 const now = () => new Date().toISOString();
+/** "2027-01-03" for "2027-01-04". */
+export const dayBefore = (day: string) => new Date(Date.parse(day) - 86400_000).toISOString().slice(0, 10);
 const mine = (items: Item[], s: string) => items.filter((i) => i.suppliers.includes(s));
 
 function assertPlan(items: Item[]) {

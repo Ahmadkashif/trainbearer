@@ -127,6 +127,10 @@ test("invite a colleague, reset the password, export and delete", async ({ page,
   await create(page);
   const guest = newEmail("guest");
   await page.goto("/app/settings");
+  // The zone came from the browser when the workspace was made.
+  const zone = page.getByRole("combobox", { name: "Time zone" }); await expect(zone).toHaveValue(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+  await zone.selectOption("America/Los_Angeles"); await page.getByRole("button", { name: "Save time zone" }).click(); await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  await page.reload(); await expect(zone).toHaveValue("America/Los_Angeles"); await checkPage(page);
   await page.getByLabel("Email of the person to invite").fill(guest);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
   await expect(page.getByText(guest)).toBeVisible();
@@ -141,6 +145,7 @@ test("invite a colleague, reset the password, export and delete", async ({ page,
   await expect(theirs.getByRole("link", { name: /Kim and Lee/ })).toBeVisible();
   await theirs.goto("/app/settings");
   await expect(theirs.getByRole("button", { name: "Delete workspace" })).toHaveCount(0);
+  await expect(theirs.getByText("Pacific. An owner can change it.")).toBeVisible(); await expect(theirs.getByRole("combobox", { name: "Time zone" })).toHaveCount(0);
   await other.close();
 
   await page.goto("/app");
@@ -159,6 +164,7 @@ test("invite a colleague, reset the password, export and delete", async ({ page,
 
   await menu(page, "link", "History");
   await expect(page.getByText("Wedding added, Kim and Lee")).toBeVisible();
+  await expect(page.getByText("Time zone changed, America/Los_Angeles")).toBeVisible();
   await page.goto("/app/settings");
   const zip = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download everything" }).click();

@@ -1,5 +1,6 @@
 import { db } from "../server/db.ts";
 import type { Scoped } from "../server/scoped.ts";
+import { today as todayIn } from "../server/zone.ts";
 import { notes, parseTimeline, replan, suggest, type Item } from "../engine/index.ts";
 import { SAMPLE_FACTS, SAMPLE_NAME, samplePlan } from "./sample.ts";
 import { createWedding } from "./weddings.ts";
@@ -48,7 +49,7 @@ const NEXT = plan(`9:30 AM - 12:30 PM Hair and make-up (hair) @ Garden room
 /** Fills a sample workspace. Used by "try it with sample data" and by `npm run seed`. Every name is made up. */
 export function seedSample({ id: workspace, data }: { id: string; data: Scoped }) {
   const started = Date.now();
-  const day = (n: number) => new Date(started + n * 86400_000).toISOString().slice(0, 10);
+  const first = Date.parse(todayIn({ id: workspace })), day = (n: number) => new Date(first + n * 86400_000).toISOString().slice(0, 10);
   // Nothing may seem to have happened later than now, whatever the hour.
   const at = (n: number, hour: number, minute = 0) => new Date(Math.min(started - 60_000, Date.parse(`${day(n)}T00:00:00Z`) + (hour * 60 + minute) * 60_000)).toISOString();
   const log: { at: string; user: string; action: string; subject: string }[] = [];
