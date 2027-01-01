@@ -1,5 +1,5 @@
 import { Facts } from "@/product/shapes";
-import { changeFacts, dayBefore, readWedding } from "@/product/weddings";
+import { changeFacts, dayBefore, readWedding, removeWedding } from "@/product/weddings";
 import { api } from "@/server/api";
 import { assertRoom } from "@/server/plans";
 import { today } from "@/server/zone";
@@ -15,4 +15,4 @@ export const PATCH = api(async ({ ws, params, body }) => {
   return { wedding: readWedding(ws, params.id) };
 });
 
-export const DELETE = api(({ ws, params }) => { ws.record("wedding.deleted", ws.data.remove<{ name: string }>("wedding", params.id, "That wedding").name); });
+export const DELETE = api(({ ws, params }) => removeWedding(ws, params.id));

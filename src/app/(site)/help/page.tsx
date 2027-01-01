@@ -11,6 +11,8 @@ const QA: [string, string][] = [
   ["Can a supplier see the whole day?", "No. They see their own parts, the date, the venue and what you wrote under \"What every supplier should know\"."],
   ["A supplier passed their link on. Can I stop it?", "Yes. Open Suppliers, then \"Link and details\", then \"Replace link\". The old one stops working at once. Links also end 30 days after the wedding."],
   ["I sent the wrong times.", "Tap \"Undo the last change\". Then the day screen offers to tell the suppliers their earlier times again."],
+  ["Can I see what a supplier answered before?", "Yes. Open Suppliers, then \"Link and details\", then \"Earlier times and answers\". It lists the times you sent before the last ones, who sent them, and what the supplier said."],
+  ["Who can delete a wedding or a supplier?", "Anyone in the workspace, until times are sent. After that only an owner can. Deleting a wedding also deletes its plan, links and answers."],
   ["Can I print the run sheet?", "Yes. Under Run sheet, choose everyone or one supplier, then PDF or Print."],
 ];
 export default function Page() {

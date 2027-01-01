@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { parseContacts, show } from "../engine";
-import type { Contact, Wedding } from "../product/shapes";
+import { active, parseContacts, show } from "../engine";
+import type { Contact, Earlier, Wedding } from "../product/shapes";
 import { Reach } from "./day";
 import { Field, Form } from "./form";
 import { send } from "./send";
@@ -77,9 +77,25 @@ function Details({ live, s, onDone }: { live: Live; s: Contact; onDone: () => vo
         <Field label="Email" name="email" type="email" defaultValue={s.email} required={false} />
         <Field label="Booked until" name="until" type="time" required={false} defaultValue={until === undefined ? "" : `${String(Math.floor(until / 60) % 24).padStart(2, "0")}:${String(until % 60).padStart(2, "0")}`} hint="After this time we show overtime. Times before 6 AM count as the next morning." />
       </Form>
-      {sure ? <p role="group" aria-label={`Delete ${s.name}?`}>Delete {s.name}? Their link stops working. <button type="button" className="small danger" onClick={() => run(async () => { const g = await send<Got>(`/api/suppliers/${s.id}`, {}, "DELETE"); onDone(); return g; }, "")}>Yes, delete</button> <button type="button" className="small secondary" autoFocus onClick={() => setSure(false)}>Keep them</button></p>
+      {s.keep ? <p>{s.keep}</p> : sure ? <p role="group" aria-label={`Delete ${s.name}?`}>Delete {s.name}? Their link stops working.{s.kept && " The times you sent them and their answers go too."} <button type="button" className="small danger" onClick={() => run(async () => { const g = await send<Got>(`/api/suppliers/${s.id}`, {}, "DELETE"); onDone(); return g; }, "")}>Yes, delete</button> <button type="button" className="small secondary" autoFocus onClick={() => setSure(false)}>Keep them</button></p>
         : <button type="button" className="quiet" onClick={() => setSure(true)}>Delete {s.name}</button>}
-      {standing(s).tone === "ok" && s.answerAt && <p>Confirmed on {new Date(s.answerAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.</p>}
+      {standing(s).tone === "ok" && s.answerAt && <p>Confirmed on {moment(s.answerAt)}.</p>}
+      {/* A copy that the phone kept from before may not have the list. */}
+      {s.earlier?.length > 0 && <details><summary>Earlier times and answers ({s.earlier.length})</summary><ol className="history">{s.earlier.map((e, k) => <Before key={k} e={e} clock={live.w.clock} />)}</ol></details>}
     </div>
+  );
+}
+
+const moment = (at: string) => new Date(at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+function Before({ e, clock }: { e: Earlier; clock: Wedding["clock"] }) {
+  const on = e.answerAt ? ` on ${moment(e.answerAt)}` : "";
+  return (
+    <li>
+      <strong>{e.answer === "ok" ? `Confirmed${on}` : e.answer === "cant" ? `Couldn't make it, answered${on}` : "No answer"}</strong>
+      {e.answerNote && <span>&ldquo;{e.answerNote}&rdquo;</span>}
+      {e.toldAt && <span>Sent on {moment(e.toldAt)}{e.by && ` by ${e.by}`}</span>}
+      <span>{e.times.filter(active).sort((a, b) => a.start - b.start).map((i) => `${show(i.start, clock)} ${i.title}`).join(", ")}</span>
+    </li>
   );
 }
