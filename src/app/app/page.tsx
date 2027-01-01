@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { dayText, plural } from "@/client/words";
-import { listWeddings, type WeddingLine } from "@/product/weddings";
+import { dayBefore, listWeddings, type WeddingLine } from "@/product/weddings";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Weddings" };
 
@@ -10,7 +11,7 @@ export default async function Page() {
   const ws = await pageWorkspace();
   const all = listWeddings(ws.id);
   // Late parties run into the next day.
-  const yesterday = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
+  const yesterday = dayBefore(today(ws));
   const past = all.filter((w) => w.date < yesterday).reverse();
   const next = all.filter((w) => w.date >= yesterday);
   return (
