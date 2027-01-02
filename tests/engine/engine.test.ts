@@ -90,7 +90,7 @@ test("when time can't be found, it says so and offers to skip something", () => 
 });
 
 test("overtime is shown, and avoided when something is easy to shorten", () => {
-  const day = (ease: 1 | 3): Day => ({ items: [item("a", 600, 60), item("set", 660, 60, ["a"], { shortest: 30, ease, suppliers: ["dj"] })], suppliers: [{ id: "dj", name: "Sam", role: "DJ", bookedUntil: 720 }] });
+  const day = (ease: 1 | 3): Day => ({ items: [item("a", 600, 60), item("set", 660, 60, ["a"], { shortest: 30, ease, suppliers: ["mc"] })], suppliers: [{ id: "mc", name: "Sam", role: "MC", bookedUntil: 720 }] });
   assert.equal(replan(day(1), [{ kind: "over", item: "a", by: 20 }])[0].overtime.length, 0);
   assert.equal(replan(day(3), [{ kind: "over", item: "a", by: 20 }])[0].overtime[0].by, 20);
 });
@@ -194,9 +194,9 @@ test("now and next", () => {
 
 // Messages
 
-test("each supplier hears only about their own changes", () => {
+test("each vendor hears only about their own changes", () => {
   const items = [item("Ceremony", 960, 30, [], { suppliers: ["q", "p"] }), item("Dinner", 1080, 90, ["Ceremony"], { suppliers: ["c"] }), item("Family photos", 990, 45, ["Ceremony"], { suppliers: ["p"] })];
-  const suppliers = [{ id: "q", name: "Quartet", role: "" }, { id: "p", name: "Ana", role: "" }, { id: "c", name: "Fork", role: "" }];
+  const suppliers = [{ id: "q", name: "Officiant", role: "" }, { id: "p", name: "Ana", role: "" }, { id: "c", name: "Fork", role: "" }];
   const [o] = replan({ items, suppliers }, [{ kind: "late", item: "Ceremony", by: 20 }]);
   const n = notes({ event: "Kim & Lee", suppliers, told: () => items, items: o.items, link: (s) => `https://x.example/${s}` });
   assert.deepEqual(n.map((x) => x.supplier), ["q", "p"]);
@@ -205,7 +205,7 @@ test("each supplier hears only about their own changes", () => {
   assert.deepEqual(notes({ event: "", suppliers, told: () => o.items, items: o.items }), [], "nobody is told twice");
 });
 
-test("a message compares with what that supplier was last told", () => {
+test("a message compares with what that vendor was last told", () => {
   const a = [item("Dinner", 1080, 90, [], { suppliers: ["c"] })];
   const b = [{ ...a[0], start: 1110 }];
   const suppliers = [{ id: "c", name: "Fork", role: "" }];
@@ -232,7 +232,7 @@ test("reads the ways planners write times", () => {
 });
 
 test("works out morning and evening from the order, and says that it guessed", () => {
-  const p = parseTimeline("9:00 Hair\n11:30 Florist\n1:00 Portraits\n4:00 Ceremony\n11:00 Music off");
+  const p = parseTimeline("9:00 Hair\n11:30 Florist\n1:00 Portraits\n4:00 Ceremony\n11:00 Venue closes");
   assert.deepEqual(p.drafts.map((d) => d.start), [540, 690, 780, 960, 1380]);
   assert.equal(p.guessed, true);
   assert.equal(parseTimeline("09:00 Hair\n13:00 Portraits\n16:00 Ceremony").guessed, false);
@@ -241,18 +241,18 @@ test("works out morning and evening from the order, and says that it guessed", (
 test("reads people and places", () => {
   const [d] = parseTimeline("\u2022 4:00 PM \u2013 4:30 PM  Ceremony @ Rose Garden").drafts;
   assert.deepEqual([d.title, d.place], ["Ceremony", "Rose Garden"]);
-  for (const t of ["4pm Vows (quartet, DJ) @ Barn", "4pm Vows @ Barn (quartet, DJ)"]) {
+  for (const t of ["4pm Vows (officiant, MC) @ Barn", "4pm Vows @ Barn (officiant, MC)"]) {
     const [v] = parseTimeline(t).drafts;
-    assert.deepEqual([v.title, v.place, v.who], ["Vows", "Barn", ["quartet", "DJ"]]);
+    assert.deepEqual([v.title, v.place, v.who], ["Vows", "Barn", ["officiant", "MC"]]);
   }
-  assert.deepEqual(parseTimeline("5pm Cake (caterer, photographer and DJ)").drafts[0].who, ["caterer", "photographer and DJ"]);
+  assert.deepEqual(parseTimeline("5pm Cake (caterer, photographer and MC)").drafts[0].who, ["caterer", "photographer and MC"]);
 });
 
 test("reads a table from a spreadsheet", () => {
-  const p = parseTimeline("Start\tEnd\tWhat\tWho\tWhere\n4:00 PM\t4:30 PM\tCeremony\tQuartet, Photographer\tGarden\n4:30 PM\t\tDrinks\t\tTerrace\nnotes\t\t\t\t");
+  const p = parseTimeline("Start\tEnd\tWhat\tWho\tWhere\n4:00 PM\t4:30 PM\tCeremony\tOfficiant, Photographer\tGarden\n4:30 PM\t\tDrinks\t\tTerrace\nnotes\t\t\t\t");
   assert.deepEqual(p.drafts.map((d) => [d.start, d.length, d.title, d.who.length, d.place]), [[960, 30, "Ceremony", 2, "Garden"], [990, null, "Drinks", 0, "Terrace"]]);
   assert.equal(p.skipped.length, 1);
-  assert.deepEqual(parseTimeline('Time,Event,Vendor\n4:00 PM,"Ceremony, garden",Quartet\n5:00 PM,Dinner,"Fork & Field"').drafts.map((d) => [d.title, d.who]), [["Ceremony, garden", ["Quartet"]], ["Dinner", ["Fork & Field"]]]);
+  assert.deepEqual(parseTimeline('Time,Event,Vendor\n4:00 PM,"Ceremony, garden",Officiant\n5:00 PM,Dinner,"Fork & Field"').drafts.map((d) => [d.title, d.who]), [["Ceremony, garden", ["Officiant"]], ["Dinner", ["Fork & Field"]]]);
 });
 
 test("never loses a line in silence", () => {
@@ -263,25 +263,25 @@ test("never loses a line in silence", () => {
 });
 
 test("reads contacts in any order", () => {
-  const { contacts } = parseContacts("Name, Role, Phone\nAna Reyes, Photographer, (555) 555-0101, ana@example.com\nDJ: Sam Sample, 555-555-0104\nFork Kitchen\tCatering\t+1 555 555 0103");
-  assert.deepEqual(contacts.map((c) => [c.name, c.role, c.phone, c.email]), [["Ana Reyes", "Photographer", "(555) 555-0101", "ana@example.com"], ["Sam Sample", "DJ", "555-555-0104", ""], ["Fork Kitchen", "Catering", "+1 555 555 0103", ""]]);
-  assert.ok(isRole("Hair and make-up") && !isRole("Ana Reyes"));
+  const { contacts } = parseContacts("Name, Role, Phone\nAna Reyes, Photographer, (555) 555-0101, ana@example.com\nMC: Sam Sample, 555-555-0104\nFork Kitchen\tCatering\t+1 555 555 0103");
+  assert.deepEqual(contacts.map((c) => [c.name, c.role, c.phone, c.email]), [["Ana Reyes", "Photographer", "(555) 555-0101", "ana@example.com"], ["Sam Sample", "MC", "555-555-0104", ""], ["Fork Kitchen", "Catering", "+1 555 555 0103", ""]]);
+  assert.ok(isRole("Hair and makeup") && !isRole("Ana Reyes"));
 });
 
 // Suggestions and checks
 
 const TEXT = `12:00 PM Florist arrives
 2:00 PM Portraits (photographer)
-4:00 PM Ceremony (photographer, quartet)
-4:30 PM - 5:30 PM Cocktail hour (quartet)
+4:00 PM Ceremony (photographer, officiant)
+4:30 PM - 5:30 PM Cocktail hour (officiant)
 4:30 PM - 5:15 PM Family photos (photographer)
 5:30 PM Dinner (catering)
 7:00 PM Speeches
 7:50 PM Sunset photos (photographer)
-8:15 PM Dancing (DJ)
-11:00 PM Music off
+8:15 PM Dancing (MC)
+11:00 PM Venue closes
 11:00 PM Load-out`;
-const PEOPLE = [["p", "Ana Reyes", "Photography"], ["q", "Low Strings", "Quartet"], ["c", "Fork Kitchen", "Catering"], ["d", "Sam", "DJ"], ["f", "Stem", "Florist"]].map(([id, name, role]) => ({ id, name, role }));
+const PEOPLE = [["p", "Ana Reyes", "Photography"], ["q", "June Abbott", "Officiant"], ["c", "Fork Kitchen", "Catering"], ["d", "Sam", "MC"], ["f", "Stem", "Florist"]].map(([id, name, role]) => ({ id, name, role }));
 
 test("suggests what waits for what", () => {
   const { items, unknown } = suggest(parseTimeline(TEXT).drafts, PEOPLE);
@@ -289,7 +289,7 @@ test("suggests what waits for what", () => {
   const waits = (s: string) => t(s).links.map((l) => items.find((i) => i.id === l.id)!.title).sort();
   assert.deepEqual(unknown, []);
   assert.deepEqual(waits("Dinner"), ["Cocktail hour", "Family photos"]);
-  assert.deepEqual(waits("Load-out"), ["Music off"]);
+  assert.deepEqual(waits("Load-out"), ["Venue closes"]);
   assert.deepEqual(waits("Florist"), []);
   assert.ok(t("Sunset").fixed && t("Dancing").endBy === 1380 && t("Dancing").length === 165);
   assert.equal(t("Ceremony").shortest, t("Ceremony").length);
@@ -299,9 +299,9 @@ test("suggests what waits for what", () => {
   assert.equal(whoIs("magician", PEOPLE), undefined);
 });
 
-test("a supplier with \"and\" in the name is one supplier", () => {
-  const list = [{ id: "c", name: "Cook & Co", role: "Caterer" }, { id: "p", name: "Snap", role: "Photographer" }, { id: "d", name: "Dex", role: "DJ" }];
-  const { items, unknown } = suggest(parseTimeline("4:00 PM Drinks (Cook and Co, Dex)\n5:00 PM Dinner (photographer and DJ)\n6:00 PM Hair and make-up").drafts, list);
+test("a vendor with \"and\" in the name is one vendor", () => {
+  const list = [{ id: "c", name: "Cook & Co", role: "Caterer" }, { id: "p", name: "Snap", role: "Photographer" }, { id: "d", name: "Dex", role: "MC" }];
+  const { items, unknown } = suggest(parseTimeline("4:00 PM Drinks (Cook and Co, Dex)\n5:00 PM Dinner (photographer and MC)\n6:00 PM Hair and makeup").drafts, list);
   assert.deepEqual(items.map((i) => i.suppliers), [["c", "d"], ["p", "d"], []]);
   assert.deepEqual(unknown, []);
 });

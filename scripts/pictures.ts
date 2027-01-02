@@ -31,10 +31,10 @@ await p.getByRole("button", { name: "+20 minutes late" }).click();
 await shot(p, "choose-phone", "choose-phone"); await shot(p, "choose-phone-full", null, true);
 await p.getByRole("button", { name: /^Tell \d/ }).click(); await shot(p, "told-phone", null, true);
 await p.goto(`${p.url().split("#")[0]}#suppliers`);
-await p.getByRole("button", { name: /Link and details for Small Hours/ }).click(); await shot(p, "suppliers-phone", null, true);
+await p.getByRole("button", { name: /Link and details for Plumbline Films/ }).click(); await shot(p, "suppliers-phone", null, true);
 const link = await p.getByLabel("Their link").inputValue();
 const s = await phone.newPage(); await s.goto(link); await shot(s, "supplier-phone", "supplier-phone");
-await s.getByRole("button", { name: "I can't make this" }).click(); await s.getByLabel(/need to know/).fill("We film another wedding at 5:15"); await s.getByRole("button", { name: "Send" }).click(); await s.waitForTimeout(800);
+await s.getByRole("button", { name: "I can't make this" }).click(); await s.getByLabel(/need to know/).fill("We have to leave at 5:30 for another wedding"); await s.getByRole("button", { name: "Send" }).click(); await s.waitForTimeout(800);
 await p.goto(`${p.url().split("#")[0]}#day`); await p.reload(); await p.getByRole("alert").first().waitFor(); await shot(p, "cant-phone", "cant-phone");
 await p.goto(`${p.url().split("#")[0]}#plan`); await p.getByRole("button", { name: /Change Cocktail hour/ }).click(); await shot(p, "plan-phone", null, true);
 

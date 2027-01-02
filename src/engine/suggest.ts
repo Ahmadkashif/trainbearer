@@ -62,7 +62,7 @@ export function suggest(drafts: Draft[], suppliers: Supplier[], id: (n: number) 
     const following = sorted.slice(n + 1).find((x) => x.start > d.start && [stream, ...(stream === "main" ? ["limit"] : [])].includes(kindOf(x.title).stream ?? "main"));
     const guess = Math.min(kind.usual ?? 15, following && stream !== "setup" ? following.start - d.start : Infinity);
     const length = d.length ?? guess;
-    // "Cook and Co" is one supplier when the list says so. "Photographer and DJ" is two.
+    // "Cook and Co" is one supplier when the list says so. "Photographer and MC" is two.
     const who = d.who
       .flatMap((w) => (suppliers.some((s) => same(s.name, w) || same(s.role ?? "", w)) ? [w] : w.split(/\s*(?:&|\band\b)\s*/i).filter(Boolean)))
       .map((w) => ({ w, s: whoIs(w, suppliers) }));
@@ -99,7 +99,7 @@ export function suggest(drafts: Draft[], suppliers: Supplier[], id: (n: number) 
           ? items.filter((j) => j.stream !== "setup")
           : items.filter((j) => j.stream !== "strike" && j.stream !== "limit");
     i.links = direct(i, from).map((j): Link => ({ id: j.id, kind: "after" }));
-    // Everything in the main part of the day must be over when the music stops.
+    // Everything in the main part of the day must be over when the venue closes.
     const last = limit.find((l) => l.start >= stop(i));
     if (i.stream === "main" && last) i.endBy = last.start;
   }

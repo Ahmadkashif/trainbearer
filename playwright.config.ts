@@ -21,6 +21,7 @@ export default defineConfig({
     url: `${baseURL}/api/health`,
     timeout: 240_000,
     reuseExistingServer: false,
-    env: { DATA_DIR: ".e2e-data", PORT: String(port), APP_URL: baseURL, NEXT_DIST: ".next-e2e", SMTP_URL: "" },
+    // The server is far from everyone, so that a time shown by its clock stands out.
+    env: { DATA_DIR: ".e2e-data", PORT: String(port), APP_URL: baseURL, NEXT_DIST: ".next-e2e", SMTP_URL: "", TZ: "Asia/Tokyo" },
   },
 });

@@ -78,7 +78,7 @@ export type Visit<T> = {
 /** Opens a link for someone without an account. Unknown, ended and switched-off links all look the same. */
 export function openShare<T extends object>(token: string, kind: string, address: string, { writing = false } = {}): Visit<T> {
   limit(`share-address:${address}`, 120, 60);
-  const gone = () => new Oops(404, "This link does not work any more. Ask the person who sent it for a new one.", "link_gone");
+  const gone = () => new Oops(404, "This link does not work anymore. Ask the person who sent it for a new one.", "link_gone");
   if (!/^[\w-]{22}$/.test(token)) throw gone();
   const r = db().prepare("select * from share where token_hash = ? and kind = ?").get(hash(token), kind) as ShareRow | undefined;
   if (!working(r)) throw gone();

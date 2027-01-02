@@ -2,7 +2,7 @@ import { changeLink, readWedding } from "@/product/weddings";
 import { api } from "@/server/api";
 
 const swap = (off: boolean) => api(({ ws, params }) => {
-  const s = ws.data.get<{ wedding_id: string }>("supplier", params.id, "That supplier");
+  const s = ws.data.get<{ wedding_id: string }>("supplier", params.id, "That vendor");
   changeLink(ws, params.id, off);
   return { wedding: readWedding(ws, s.wedding_id) };
 });

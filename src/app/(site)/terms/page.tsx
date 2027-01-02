@@ -6,11 +6,11 @@ export default function Page() {
     <article className="prose">
       <h1>Terms</h1>
       <h2>What you get</h2>
-      <p>The use of Trainbearer to plan wedding days and to give suppliers their times, for as long as your trial or plan runs.</p>
+      <p>The use of Trainbearer to plan wedding days and to give vendors their times, for as long as your trial or plan runs.</p>
       <h2>What stays with you</h2>
       <p>Your plans and contacts are yours. You can download them at any time.</p>
       <h2>What you are responsible for</h2>
-      <p>The decisions on the day. Trainbearer suggests times and you choose them. Check that important messages arrived, because phones, email and networks can fail. Enter only suppliers who expect to hear from you, and follow the law on messages where you work.</p>
+      <p>The decisions on the day. Trainbearer suggests times and you choose them. Check that important messages arrived, because phones, email and networks can fail. Enter only vendors who expect to hear from you, and follow the law on messages where you work.</p>
       <h2>What is not allowed</h2>
       <p>Sending messages that people did not ask for, trying to reach other people&apos;s data, or disturbing the service.</p>
       <h2>Paying and stopping</h2>

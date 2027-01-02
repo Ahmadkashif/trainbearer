@@ -26,7 +26,7 @@ async function refused(at: string, words: string) {
 }
 beforeEach(async () => { owner = await signUp("Studio"); member = await join(owner); w = await make(); });
 
-test("before times are sent, a member deletes a supplier and a wedding", async () => {
+test("before times are sent, a member deletes a vendor and a wedding", async () => {
   const seen = await get(member);
   expect([seen.keep, film(seen).keep, film(seen).kept, film(seen).earlier]).toEqual([null, null, false, []]);
   await member.ok("DELETE", `/api/suppliers/${film(w).id}`);
@@ -34,16 +34,16 @@ test("before times are sent, a member deletes a supplier and a wedding", async (
   expect([there("supplier", film(w).id), there("wedding", w.id)]).toEqual([false, false]);
 });
 
-test("once times are sent, only an owner deletes that supplier and the wedding", async () => {
-  const sent = await save({ tell: [film(w).id] }), name = owner.email.split("@")[0], dj = sent.suppliers.find((s) => s.role !== "Videographer")!;
+test("once times are sent, only an owner deletes that vendor and the wedding", async () => {
+  const sent = await save({ tell: [film(w).id] }), name = owner.email.split("@")[0], other = sent.suppliers.find((s) => s.role !== "Videographer")!;
   expect(film(sent).keep).toBe(`Times were sent to ${film(w).name}, so their record is kept. Only an owner can delete it. Ask ${name}.`);
-  expect(sent.keep).toBe(`Times were sent to suppliers of this wedding, so it is kept. Only an owner can delete it. Ask ${name}.`);
+  expect(sent.keep).toBe(`Times were sent to vendors of this wedding, so it is kept. Only an owner can delete it. Ask ${name}.`);
   await refused(`/api/suppliers/${film(w).id}`, film(sent).keep!);
   await refused(`/api/weddings/${w.id}`, sent.keep!);
   expect([there("supplier", film(w).id), there("wedding", w.id)]).toEqual([true, true]);
   // A supplier who was sent nothing can still go.
-  expect(dj.keep).toBeNull();
-  await member.ok("DELETE", `/api/suppliers/${dj.id}`);
+  expect(other.keep).toBeNull();
+  await member.ok("DELETE", `/api/suppliers/${other.id}`);
   const mine = await get(owner);
   expect([mine.keep, film(mine).keep, film(mine).kept]).toEqual([null, null, true]);
   await owner.ok("DELETE", `/api/suppliers/${film(w).id}`);

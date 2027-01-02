@@ -12,6 +12,11 @@ export function lastMail(to: string): string {
   const db = new Database(".e2e-data/app.db", { readonly: true });
   try { return (db.prepare("select body from outbox where to_address = ? order by id desc").get(to) as { body: string }).body; } finally { db.close(); }
 }
+/** When a wedding was made, and when its videographer was told and answered, straight from the test server's database. */
+export function moments(wedding: string) {
+  const db = new Database(".e2e-data/app.db", { readonly: true });
+  try { return db.prepare("select s.told_at told, s.answer_at answered, (select created_at from revision r where r.wedding_id = s.wedding_id and r.version = 1 order by rowid limit 1) made from supplier s where s.wedding_id = ? and s.role = 'Videographer'").get(wedding) as { told: string; answered: string; made: string }; } finally { db.close(); }
+}
 export const linkIn = (mail: string) => /https?:\/\/\S+/.exec(mail)![0];
 
 /** WCAG 2.1 AA by axe, and nothing wider than the screen. */

@@ -4,7 +4,7 @@ import { active, end, PlanError, replan, show, smsLink, whatsappLink, type Delay
 import type { Contact } from "../product/shapes";
 import { Cloth } from "./cloth";
 import type { Live } from "./use-wedding";
-import { kept, likely, minutesNow, plural, span, standing, trouble, untold, verb } from "./words";
+import { dayAt, dayText, kept, likely, minutesNow, plural, span, standing, trouble, untold, verb } from "./words";
 
 const CHIPS = [5, 10, 15, 20, 30, 45];
 
@@ -62,7 +62,7 @@ export function Day({ live, sampleStart }: { live: Live; sampleStart: number | n
 
   return (
     <div className="day">
-      {w.sample && now !== null && <p className="sample-clock">Sample clock: <strong>{show(now, w.clock)}</strong> <button type="button" className="quiet" onClick={() => setNow(Math.min(1410, now + 30))}>Skip 30 min</button>{now !== sampleStart && <button type="button" className="quiet" onClick={() => setNow(sampleStart)}>Start again</button>}</p>}
+      {w.sample && now !== null && <p className="sample-clock">Sample clock: <strong>{dayText(dayAt(w.date, now))}, {show(now, w.clock)}</strong> {today && <button type="button" className="quiet" onClick={() => setNow(Math.min(1410, now + 30))}>Skip 30 min</button>}{now !== sampleStart && <button type="button" className="quiet" onClick={() => setNow(sampleStart)}>Start again</button>}</p>}
       {cant.map((s) => (
         <section key={s.id} className="alarm" role="alert">
           <h2>{s.name} can&apos;t make the new times</h2>
@@ -73,8 +73,8 @@ export function Day({ live, sampleStart }: { live: Live; sampleStart: number | n
       {told && <Told live={live} told={told} onClose={() => setTold(null)} />}
       {!told && pending.length > 0 && (
         <section className="notice">
-          <p>{plural(pending.length, "supplier has", "suppliers have")} not been told their latest times.</p>
-          <button type="button" className="small" onClick={() => tell("Told suppliers", pending.map((n) => n.supplier))}>Tell {plural(pending.length, "supplier")}</button>
+          <p>{plural(pending.length, "vendor has", "vendors have")} not been told their latest times.</p>
+          <button type="button" className="small" onClick={() => tell("Told vendors", pending.map((n) => n.supplier))}>Tell {plural(pending.length, "vendor")}</button>
         </section>
       )}
 
@@ -178,7 +178,7 @@ function Choose({ live, target, delay, time, onBack, onSave }: { live: Live; tar
           <tbody>{o.changes.map((c) => <tr key={c.item}><th scope="row">{c.title}</th><td>{show(c.from.start, w.clock)}</td><td>{c.to ? <><strong>{show(c.to.start, w.clock)}</strong>{c.to.end - c.to.start < c.from.end - c.from.start && <span>{span(c.from.end - c.from.start - (c.to.end - c.to.start))} shorter</span>}</> : <strong>Off</strong>}</td></tr>)}</tbody>
         </table>
         <div className="act">
-          {ids.length > 0 && <button type="button" className="primary big" onClick={() => onSave(o, ids)}>Tell {plural(ids.length, "supplier")}</button>}
+          {ids.length > 0 && <button type="button" className="primary big" onClick={() => onSave(o, ids)}>Tell {plural(ids.length, "vendor")}</button>}
           <button type="button" className={ids.length ? "secondary" : "primary big"} onClick={() => onSave(o, [])}>{ids.length ? "Save only" : "Save the new times"}</button>
         </div>
       </>}
@@ -195,9 +195,9 @@ function Told({ live, told, onClose }: { live: Live; told: { ids: string[]; text
   const byHand = list.filter((s) => s.phone && !w.texts && !w.sample && (!s.email || s.message?.status === "saved" || s.message?.status === "failed" || live.signal === "offline")).length;
   return (
     <section className="told" aria-labelledby="told-title">
-      <h2 id="told-title" ref={head} tabIndex={-1} aria-live="polite">{live.waiting ? "New times are saved on this phone" : `New times for ${plural(list.length, "supplier")}`}</h2>
+      <h2 id="told-title" ref={head} tabIndex={-1} aria-live="polite">{live.waiting ? "New times are saved on this phone" : `New times for ${plural(list.length, "vendor")}`}</h2>
       {live.waiting > 0 && live.signal === "offline" && <p>There is no signal. Links and emails go out by themselves when it returns. Texts from your own phone can go now.</p>}
-      {byHand > 0 && !live.waiting && <p>{plural(byHand, "supplier", "suppliers")} can&apos;t be reached by email from here. Tap Text to send theirs from your phone.</p>}
+      {byHand > 0 && !live.waiting && <p>{plural(byHand, "vendor", "vendors")} can&apos;t be reached by email from here. Tap Text to send theirs from your phone.</p>}
       <ul className="tell-list">{list.map((s) => <Reach key={s.id} live={live} s={s} text={told.texts[s.id]} />)}</ul>
       <button type="button" className="secondary" onClick={onClose}>Done</button>
     </section>

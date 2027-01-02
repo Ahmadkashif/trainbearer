@@ -7,7 +7,7 @@ import "./style.css";
 export const generateMetadata = (): Metadata => ({
   metadataBase: new URL(env.appUrl),
   title: { default: `${product.name}: the wedding day, re-planned when it runs late`, template: `%s | ${product.name}` },
-  description: "Say how late it is. Trainbearer works out the rest of the wedding day and gives every supplier their own new times by link.",
+  description: "Say how late it is. Trainbearer works out the rest of the wedding day and gives every vendor their own new times by link.",
   openGraph: { siteName: product.name, type: "website", images: [{ url: "/share.png", width: 1200, height: 630, alt: "A wedding day drawn as a length of blue cloth, gathered where time was taken in" }] },
   twitter: { card: "summary_large_image" },
   appleWebApp: { title: product.name },

@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { end, parseTimeline, pushAll, replan, suggest, type Item } from "../src/engine/index.ts";
 import { TIMELINES } from "./timelines.ts";
 
-const ROLES = ["hair", "photographer", "transport", "musicians", "venue", "officiant", "caterer", "dj", "florist"];
+const ROLES = ["hair", "photographer", "transport", "ushers", "venue", "officiant", "caterer", "mc", "florist"];
 const suppliers = ROLES.map((r) => ({ id: r, name: r, role: r }));
 const total = { cases: 0, shiftBroke: 0, planBroke: 0, bufferBroke: 0, bufferOver: 0, bufferTold: 0, bufferMoved: 0, shiftOver: 0, planOver: 0, shiftTold: 0, planTold: 0, shiftMoved: 0, planMoved: 0, cut: 0, ms: 0 };
 const each = [];

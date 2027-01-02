@@ -1,18 +1,18 @@
 # Trainbearer
 
-Re-plans a wedding day when something runs late, and gives every supplier their own new times. For independent wedding planners and day-of coordinators. (Folder and package name: weddingflow.)
+Re-plans a wedding day when something runs late, and gives every vendor their own new times. For independent wedding planners and day-of coordinators. (Folder and package name: weddingflow.)
 
 ![The day screen on a phone](docs/screenshots/day-phone.png)
 
 ## What it does
 
-1. Paste a timeline and a supplier list, or open an Excel, Word, CSV or text file. Lines that can't be read are shown.
+1. Paste a timeline and a vendor list, or open an Excel, Word, CSV or text file. Lines that can't be read are shown.
 2. It suggests what waits for what, what can't move and what can be shortened. You correct it.
-3. Every supplier gets a link to their own times. No account. They answer "OK" or "I can't make this".
-4. On the day, tap how late it is, look at the choices and their costs, and tap "Tell 5 suppliers". Only suppliers whose own times changed are told.
+3. Every vendor gets a link to their own times. No account. They answer "OK" or "I can't make this".
+4. On the day, tap how late it is, look at the choices and their costs, and tap "Tell 5 vendors". Only vendors whose own times changed are told.
 5. It works without a signal once the page was opened on that phone. Changes and emails wait, and go out once each.
 6. Undo, history, and run sheets as PDF, spreadsheet, calendar file or print.
-7. Once times were sent, only an owner can delete that supplier or the wedding. Earlier times and answers stay in a list.
+7. Once times were sent, only an owner can delete that vendor or the wedding. Earlier times and answers stay in a list.
 
 ## Run it
 
@@ -41,7 +41,7 @@ npm run typecheck
 
 `npm run study` makes five sample timelines, published online, late in 156 ways (10 to 45 minutes).
 
-| Way | Days that ran past the venue's closing time | Suppliers to tell, all cases |
+| Way | Days that ran past the venue's closing time | Vendors to tell, all cases |
 |---|---|---|
 | Move everything after it | 92 of 156 | 828 |
 | Use free time, shorten nothing | 15 of 156 | 517 |
@@ -54,15 +54,15 @@ Most of the gain comes from using free time, which a careful planner does too. T
 - `src/engine/`: reading, planning, messages and checks. No framework, runs in the browser.
 - `src/sync/`: changes made without a signal, and what happens when two people change the plan.
 - `src/client/`: the screens. `public/sw.js` keeps the page for use without a signal.
-- `src/product/`: weddings, suppliers, messages, files. `src/server/` is the shared base: accounts, workspaces, plans, share links.
+- `src/product/`: weddings, vendors, messages, files. `src/server/` is the shared base: accounts, workspaces, plans, share links.
 - One Node process and one SQLite file.
 
-`npm run backup` copies the database, files and secret into one folder, also while the app runs. To restore, stop the app and put them back in `DATA_DIR`. Keep the secret: supplier links are worked out from it.
+`npm run backup` copies the database, files and secret into one folder, also while the app runs. To restore, stop the app and put them back in `DATA_DIR`. Keep the secret: vendor links are worked out from it.
 
 `npm run pictures` takes the pictures again from a running server.
 
 More: `docs/PRODUCT.md`, `docs/MARKET.md`, `brand/BRAND.md`, `STATUS.md`, `DATA_LICENSES.md`.
 
-## Licence
+## License
 
-Copyright (c) 2026 Ahmad Kashif. AGPL-3.0, see `LICENSE`: if you host a changed version for others, you must share your changes. Fonts, data and packages by others keep their own licences, listed in `DATA_LICENSES.md`.
+Copyright (c) 2026 Ahmad Kashif. AGPL-3.0, see `LICENSE`: if you host a changed version for others, you must share your changes. Fonts, data and packages by others keep their own licenses, listed in `DATA_LICENSES.md`.

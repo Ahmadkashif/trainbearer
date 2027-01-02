@@ -29,7 +29,7 @@ export const Facts = z.object({
   clock: z.enum(["12", "24"]).default("12"),
 });
 export const SupplierShape = z.object({
-  name: text(120).min(1, "Give the supplier a name"),
+  name: text(120).min(1, "Give the vendor a name"),
   role: text(80).default(""),
   phone: text(40).regex(/^$|^\+?[\d\s().-]{7,}$/, "That phone number does not look right").default(""),
   email: z.union([z.literal(""), z.email("That email address does not look right").max(200)]).default(""),
@@ -87,6 +87,8 @@ export type Wedding = {
   previous: { label: string; items: Item[] } | null;
   suppliers: Contact[];
   sample: boolean;
+  /** The time zone of the workspace, for the moments we show. */
+  zone: string;
   /** Can the server send texts itself? */
   texts: boolean;
   /** Why this person can't delete the wedding, or null. */

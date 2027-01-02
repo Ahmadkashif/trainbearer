@@ -28,7 +28,7 @@ export interface Item {
   ease: 1 | 2 | 3;
   /** The start can't move, as with sunset photos or a registrar's slot. */
   fixed?: boolean;
-  /** Must be over by this time, as with a music curfew. */
+  /** Must be over by this time, as when the venue closes. */
   endBy?: Minutes;
   /** The day still works without it. */
   optional?: boolean;

@@ -25,11 +25,11 @@ test.each([["America/New_York", "2027-01-15T01:00:00Z", "2027-01-12", "2027-01-1
   expect(await seen()).toEqual({ next: ["Yesterday"], past: ["Before"] });
   expect(coming(p.ws)).toBe(1);
 });
-test("the sample's weddings go by the visitor's zone", async () => {
+test("an account filled by `npm run seed` is a real workspace, so it goes by the real day", async () => {
   at("2027-01-15T01:00:00Z"); const days = async (zone: string) => {
     const s = await signUp(); setZone({ id: s.ws }, zone); await seedSample({ id: s.ws, data: scoped(s.ws) });
-    return (await s.ok("GET", "/api/weddings")).weddings.map((w: { date: string }) => w.date).sort() as string[];
+    return (await s.ok("GET", "/api/weddings")).weddings.map((w: { date: string }) => w.date) as string[];
   };
-  const [la, tokyo] = [await days("America/Los_Angeles"), await days("Asia/Tokyo")];
-  expect(la).toContain("2027-01-14"); expect(tokyo).toContain("2027-01-15");
+  expect(await days("America/Los_Angeles")).toEqual(["2026-12-24", "2027-01-14", "2027-01-28"]);
+  expect(await days("Asia/Tokyo")).toEqual(["2026-12-25", "2027-01-15", "2027-01-29"]);
 });

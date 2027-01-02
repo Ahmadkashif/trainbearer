@@ -155,7 +155,7 @@ export function parseTimeline(text: string): Parsed {
     }
     let who: string[] = [];
     let place: string | undefined;
-    // "Ceremony (quartet) @ Garden" and "Ceremony @ Garden (quartet)".
+    // "Ceremony (officiant) @ Garden" and "Ceremony @ Garden (officiant)".
     for (let k = 0; k < 2; k++) {
       const p = /[([]([^()[\]]+)[)\]]\s*$/.exec(title);
       if (p && !who.length && tidy(title.slice(0, p.index))) {

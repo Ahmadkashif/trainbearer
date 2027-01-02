@@ -6,7 +6,7 @@ import { Reach } from "./day";
 import { Field, Form } from "./form";
 import { send } from "./send";
 import type { Live } from "./use-wedding";
-import { plural, standing, untold } from "./words";
+import { momentText, plural, standing, untold } from "./words";
 
 type Got = { wedding: Wedding };
 
@@ -19,10 +19,10 @@ export function Suppliers({ live }: { live: Live }) {
   const said = (a: "ok" | "cant") => w.suppliers.filter((s) => s.answer === a).length;
   return (
     <div className="suppliers">
-      {w.suppliers.length === 0 && !adding && <section className="empty"><h2>No suppliers yet</h2><p>Add them with a phone number or an email address. Each one gets a link to their own times.</p></section>}
+      {w.suppliers.length === 0 && !adding && <section className="empty"><h2>No vendors yet</h2><p>Add them with a phone number or an email address. Each one gets a link to their own times.</p></section>}
       {w.suppliers.length > 0 && <p className="tally"><strong>{said("ok")} of {w.suppliers.length}</strong> confirmed{said("cant") > 0 && `, ${said("cant")} can't make it`}</p>}
-      {due.length > 0 && <section className="notice"><h2>{plural(due.length, "supplier doesn't have", "suppliers don't have")} their latest times</h2><button type="button" className="small" onClick={() => change({ label: "Told suppliers", tell: due.map((n) => n.supplier) })}>Tell {plural(due.length, "supplier")}</button></section>}
-      {quiet.length > 0 && <p><button type="button" className="secondary" onClick={() => change({ label: "Sent a reminder", tell: quiet.map((s) => s.id), remind: true })}>Remind {plural(quiet.length, "supplier")} who {quiet.length === 1 ? "hasn't" : "haven't"} answered</button></p>}
+      {due.length > 0 && <section className="notice"><h2>{plural(due.length, "vendor doesn't have", "vendors don't have")} their latest times</h2><button type="button" className="small" onClick={() => change({ label: "Told vendors", tell: due.map((n) => n.supplier) })}>Tell {plural(due.length, "vendor")}</button></section>}
+      {quiet.length > 0 && <p><button type="button" className="secondary" onClick={() => change({ label: "Sent a reminder", tell: quiet.map((s) => s.id), remind: true })}>Remind {plural(quiet.length, "vendor")} who {quiet.length === 1 ? "hasn't" : "haven't"} answered</button></p>}
       <ul className="tell-list cards">
         {w.suppliers.map((s) => (
           <li key={s.id}>
@@ -33,20 +33,20 @@ export function Suppliers({ live }: { live: Live }) {
           </li>
         ))}
       </ul>
-      {adding ? <section className="panel-box"><h2>Add suppliers</h2>
+      {adding ? <section className="panel-box"><h2>Add vendors</h2>
         <Form button="Add" action={async (v) => {
           const { contacts, skipped } = parseContacts(v.list);
-          if (!contacts.length) throw new Error("We found no supplier in this. Write one on each line, starting with the name.");
+          if (!contacts.length) throw new Error("We found no vendor in this. Write one on each line, starting with the name.");
           let out: Got | null = null;
           for (const c of contacts) out = await send<Got>(`/api/weddings/${w.id}/suppliers`, c);
           take(out!.wedding);
           if (skipped.length) return `Added ${contacts.length}. We could not read: ${skipped.map((x) => x.text).join("; ")}`;
           setAdding(false);
         }}>
-          <p data-part="field"><label htmlFor="list">One supplier on a line</label><textarea id="list" name="list" rows={5} required autoFocus placeholder="Dex Rowan, Toastmaster, 555-0104, dex@example.com" /><small>Name, what they do, phone and email, in any order.</small></p>
+          <p data-part="field"><label htmlFor="list">One vendor on a line</label><textarea id="list" name="list" rows={5} required autoFocus placeholder="Dex Rowan, MC, 555-0104, dex@example.com" /><small>Name, what they do, phone and email, in any order.</small></p>
         </Form>
         <button type="button" className="quiet" onClick={() => setAdding(false)}>Cancel</button></section>
-        : <button type="button" className="secondary" onClick={() => setAdding(true)}>Add suppliers</button>}
+        : <button type="button" className="secondary" onClick={() => setAdding(true)}>Add vendors</button>}
     </div>
   );
 }
@@ -79,23 +79,21 @@ function Details({ live, s, onDone }: { live: Live; s: Contact; onDone: () => vo
       </Form>
       {s.keep ? <p>{s.keep}</p> : sure ? <p role="group" aria-label={`Delete ${s.name}?`}>Delete {s.name}? Their link stops working.{s.kept && " The times you sent them and their answers go too."} <button type="button" className="small danger" onClick={() => run(async () => { const g = await send<Got>(`/api/suppliers/${s.id}`, {}, "DELETE"); onDone(); return g; }, "")}>Yes, delete</button> <button type="button" className="small secondary" autoFocus onClick={() => setSure(false)}>Keep them</button></p>
         : <button type="button" className="quiet" onClick={() => setSure(true)}>Delete {s.name}</button>}
-      {standing(s).tone === "ok" && s.answerAt && <p>Confirmed on {moment(s.answerAt)}.</p>}
+      {standing(s).tone === "ok" && s.answerAt && <p>Confirmed on {momentText(s.answerAt, live.w.zone)}.</p>}
       {/* A copy that the phone kept from before may not have the list. */}
-      {s.earlier?.length > 0 && <details><summary>Earlier times and answers ({s.earlier.length})</summary><ol className="history">{s.earlier.map((e, k) => <Before key={k} e={e} clock={live.w.clock} />)}</ol></details>}
+      {s.earlier?.length > 0 && <details><summary>Earlier times and answers ({s.earlier.length})</summary><ol className="history">{s.earlier.map((e, k) => <Before key={k} e={e} w={live.w} />)}</ol></details>}
     </div>
   );
 }
 
-const moment = (at: string) => new Date(at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
-
-function Before({ e, clock }: { e: Earlier; clock: Wedding["clock"] }) {
-  const on = e.answerAt ? ` on ${moment(e.answerAt)}` : "";
+function Before({ e, w }: { e: Earlier; w: Wedding }) {
+  const on = e.answerAt ? ` on ${momentText(e.answerAt, w.zone)}` : "";
   return (
     <li>
       <strong>{e.answer === "ok" ? `Confirmed${on}` : e.answer === "cant" ? `Couldn't make it, answered${on}` : "No answer"}</strong>
       {e.answerNote && <span>&ldquo;{e.answerNote}&rdquo;</span>}
-      {e.toldAt && <span>Sent on {moment(e.toldAt)}{e.by && ` by ${e.by}`}</span>}
-      <span>{e.times.filter(active).sort((a, b) => a.start - b.start).map((i) => `${show(i.start, clock)} ${i.title}`).join(", ")}</span>
+      {e.toldAt && <span>Sent on {momentText(e.toldAt, w.zone)}{e.by && ` by ${e.by}`}</span>}
+      <span>{e.times.filter(active).sort((a, b) => a.start - b.start).map((i) => `${show(i.start, w.clock)} ${i.title}`).join(", ")}</span>
     </li>
   );
 }
