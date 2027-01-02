@@ -42,7 +42,7 @@ test("switching off, renewing and ending all kill the old address", async () => 
   expect([token, second]).not.toContain(third);
   db().prepare("update share set expires_at = '2020-01-01'").run();
   expect((await answer(third)).status).toBe(404);
-  expect(() => title(third)).toThrow("does not work any more");
+  expect(() => title(third)).toThrow("does not work anymore");
 });
 
 test("extending keeps the address", async () => {
@@ -71,7 +71,7 @@ test("nobody can make, stop or see a link to another workspace's record", async 
 test("only listed tables can be shared, and a link opens only its own kind", async () => {
   const { p, token } = await shared();
   for (const kind of ["file", "user", "audit"]) expect((await p.post("/api/shares", { kind, id: "x", do: "make" })).status).toBe(400);
-  expect(() => openShare(token, "file", "10.9.9.8")).toThrow("does not work any more");
+  expect(() => openShare(token, "file", "10.9.9.8")).toThrow("does not work anymore");
 });
 
 test("after the secret changes, old links work until a member asks for the link again", async () => {

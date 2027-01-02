@@ -10,7 +10,7 @@ import { Suppliers } from "./suppliers";
 import { useWedding } from "./use-wedding";
 import { dayText, plural } from "./words";
 
-const TABS = [["day", "Day"], ["plan", "Plan"], ["suppliers", "Suppliers"], ["sheet", "Run sheet"]] as const;
+const TABS = [["day", "Day"], ["plan", "Plan"], ["suppliers", "Vendors"], ["sheet", "Run sheet"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 /** All of a wedding on one page, so that the one copy kept on the phone holds everything. */

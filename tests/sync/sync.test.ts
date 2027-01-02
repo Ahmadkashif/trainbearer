@@ -56,7 +56,7 @@ test("a change made offline waits, shows at once and is saved when the signal is
   assert.equal(p.state.queue.length, 0);
 });
 
-test("a lost answer does not tell a supplier twice", async () => {
+test("a lost answer does not tell a vendor twice", async () => {
   const server = new Server();
   const p = new Phone(server);
   let first = true;
@@ -146,7 +146,7 @@ test("a text that already went out is remembered, whatever is chosen", async () 
   assert.ok(samePlan(current(s), server.doc.items));
 });
 
-test("three phones with bad signal end on the same plan, and every supplier is told once for each change", async () => {
+test("three phones with bad signal end on the same plan, and every vendor is told once for each change", async () => {
   let seed = 11;
   const r = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
   let clashes = 0;

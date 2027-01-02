@@ -164,10 +164,12 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .act button { padding-inline: 14px; flex: 1 1 auto; } .act .big { flex-grow: 3; }
 .told { background: var(--white); padding: 18px 16px; border-top: 8px solid var(--stem); }
 .tell-list { display: grid; gap: 12px; }
-.tell-list li, .cards > li > ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
-.tell-list .history li { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.reach-name { font-weight: 650; }
-.reach-by { grid-column: 1 / -1; display: flex; gap: 8px; }
+/* What a vendor wrote can be long. Then it goes under their name and never over it. */
+.tell-list li, .cards > li > ul > li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.tell-list .status { max-width: 100%; }
+.tell-list .history li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.reach-name { font-weight: 650; margin-right: auto; min-width: 0; } .reach-name, .tell-list .status { overflow-wrap: anywhere; }
+.reach-by { flex: 1 0 100%; display: flex; gap: 8px; }
 .cards { gap: 10px; }
 .cards > li { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--white); padding: 14px 16px; gap: 6px; justify-items: stretch; }
 .cards > li > .quiet { justify-self: start; margin-left: -8px; }

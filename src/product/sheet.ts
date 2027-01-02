@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import PDFDocument from "pdfkit";
 import { active, end, show, type Item } from "../engine/index.ts";
+import { momentText } from "../client/words.ts";
 import { csv } from "../server/export.ts";
 import { Oops } from "../server/errors.ts";
 import type { Wedding } from "./shapes.ts";
@@ -22,18 +23,18 @@ export function sheetCsv(w: Wedding, supplier?: string): string {
 }
 
 /** Times without a zone: the calendar shows them as written, wherever it is opened. */
-export function sheetCalendar(w: Wedding, supplier?: string): string {
+export function sheetCalendar(w: Wedding, supplier?: string, made = new Date()): string {
   const stamp = (t: number) => new Date(Date.parse(w.date) + t * 60_000).toISOString().slice(0, 19).replace(/[-:]/g, "");
   const safe = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
   const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trainbearer//Run sheet//EN", `X-WR-CALNAME:${safe(w.name)}`];
   for (const i of lines(w, supplier))
-    out.push("BEGIN:VEVENT", `UID:${i.id}-${w.id}@trainbearer`, `DTSTAMP:${new Date().toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`, `DTSTART:${stamp(i.start)}`, `DTEND:${stamp(end(i))}`, `SUMMARY:${safe(i.title)}`, `LOCATION:${safe([i.place, w.venue].filter(Boolean).join(", "))}`, "END:VEVENT");
+    out.push("BEGIN:VEVENT", `UID:${i.id}-${w.id}@trainbearer`, `DTSTAMP:${made.toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`, `DTSTART:${stamp(i.start)}`, `DTEND:${stamp(end(i))}`, `SUMMARY:${safe(i.title)}`, `LOCATION:${safe([i.place, w.venue].filter(Boolean).join(", "))}`, "END:VEVENT");
   // A line may hold 75 bytes. Longer ones go on after a space.
   const fold = (l: string) => { let o = "", n = 0; for (const c of l) { const b = Buffer.byteLength(c); if (n + b > 73) { o += "\r\n "; n = 1; } o += c; n += b; } return o; };
   return [...out, "END:VCALENDAR", ""].map(fold).join("\r\n");
 }
 
-export async function sheetPdf(w: Wedding, supplier?: string): Promise<Uint8Array<ArrayBuffer>> {
+export async function sheetPdf(w: Wedding, supplier?: string, made = new Date()): Promise<Uint8Array<ArrayBuffer>> {
   const s = supplier ? w.suppliers.find((x) => x.id === supplier) : undefined;
   const title = s ? `${w.name}: times for ${s.name}` : w.name;
   const doc = new PDFDocument({ size: w.clock === "12" ? "LETTER" : "A4", margins: { top: 50, left: 50, right: 50, bottom: 40 }, bufferPages: true, info: { Title: title, Creator: "Trainbearer" }, lang: "en" });
@@ -73,7 +74,7 @@ export async function sheetPdf(w: Wedding, supplier?: string): Promise<Uint8Arra
   for (let p = 0; p < count; p++) {
     doc.switchToPage(p);
     doc.page.margins.bottom = 0;
-    doc.font("r").fontSize(9).fillColor("#101B4D").text(`Version ${w.version}, made ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Page ${p + 1} of ${count}`, left, doc.page.height - 35, { width: right - left, lineBreak: false });
+    doc.font("r").fontSize(9).fillColor("#101B4D").text(`Version ${w.version}, made ${momentText(made, w.zone)}. Page ${p + 1} of ${count}`, left, doc.page.height - 35, { width: right - left, lineBreak: false });
   }
   doc.end();
   await done;

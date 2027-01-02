@@ -12,13 +12,13 @@ export default function Page() {
         <li>Keep fixed starts and hard finishes, such as sunset photos and the hour when the venue closes.</li>
         <li>Use the free time that is already in the plan.</li>
         <li>Shorten the parts that you allowed to be shortened, starting with those you marked &ldquo;first&rdquo;.</li>
-        <li>Avoid overtime for suppliers with booked hours.</li>
+        <li>Avoid overtime for vendors with booked hours.</li>
         <li>Change as few times as possible.</li>
       </ol>
       <p>If the limits can&apos;t all be kept, it says which one is missed and by how many minutes. It never hides that. No language model is involved, so the same delay on the same day always gives the same choices.</p>
       <h2>What we measured</h2>
       <p>We took five sample wedding timelines that were published online and made them late in {t.cases} ways, by 10 to 45 minutes. Then we counted how often the day ran past the venue&apos;s closing time.</p>
-      <table className="prices"><thead><tr><th scope="col">Way of working</th><th scope="col">Days that ran over</th><th scope="col">Suppliers to tell, all cases</th></tr></thead><tbody>
+      <table className="prices"><thead><tr><th scope="col">Way of working</th><th scope="col">Days that ran over</th><th scope="col">Vendors to tell, all cases</th></tr></thead><tbody>
         <tr><th scope="row">Move everything after it</th><td>{t.shiftBroke} of {t.cases}</td><td>{t.shiftTold}</td></tr>
         <tr><th scope="row">Use free time, shorten nothing</th><td>{t.bufferBroke} of {t.cases}</td><td>{t.bufferTold}</td></tr>
         <tr><th scope="row">Trainbearer&apos;s first choice</th><td>{t.planBroke} of {t.cases}</td><td>{t.planTold}</td></tr>

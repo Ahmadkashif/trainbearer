@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Item } from "../engine";
 import type { Wedding } from "../product/shapes";
 import { add, arrived, canRedo, current, flush, samePlan, settle, start, type Choice, type Doc, type Op, type Reply, type State } from "../sync";
+import { waitingToTell, withTexts } from "./words";
 
 type Kept = { w: Wedding; sync: State };
 export const keyOf = (id: string) => `trainbearer:${id}`;
@@ -97,14 +98,14 @@ export function useWedding(initial: Wedding) {
   }, [put, push]);
 
   return {
-    w: kept.w,
+    w: useMemo(() => withTexts(kept.w, kept.sync.queue), [kept]),
     items: useMemo(() => current(kept.sync), [kept.sync]),
     waiting: kept.sync.queue.length,
     signal, problem, change,
     clash: kept.sync.clash,
     canRedo: canRedo(kept.sync),
     /** What this phone knows about each supplier, with changes that still wait. */
-    pendingTell: useMemo(() => new Set(kept.sync.queue.flatMap((o) => o.tell)), [kept.sync]),
+    pendingTell: useMemo(() => waitingToTell(kept.sync.queue), [kept.sync]),
     settle: useCallback((c: Choice) => { put((k) => ({ ...k, sync: settle(k.sync, c, newId) })); void push(); }, [put, push]),
     /** Gives up on changes that the server refused. */
     discard: useCallback(() => { setProblem(null); put((k) => ({ ...k, sync: start(docOf(k.w)) })); }, [put]),

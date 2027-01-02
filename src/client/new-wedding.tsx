@@ -26,7 +26,7 @@ export function NewWedding({ example }: { example: { timeline: string; suppliers
   const { t, c, all, added, items, problems } = read;
   const day = items.filter(active);
   return (
-    <Form className="new" button={items.length ? `Create with ${plural(items.length, "part")} and ${plural(all.length, "supplier")}` : "Create an empty wedding"} action={async (v) => {
+    <Form className="new" button={items.length ? `Create with ${plural(items.length, "part")} and ${plural(all.length, "vendor")}` : "Create an empty wedding"} action={async (v) => {
       const { id } = await send<{ id: string }>("/api/weddings", { name: v.name, date: v.date, venue: v.venue, items, suppliers: all });
       window.location.assign(`/app/w/${id}#plan`);
     }}>
@@ -35,15 +35,15 @@ export function NewWedding({ example }: { example: { timeline: string; suppliers
         <Field label="Date" name="date" type="date" />
         <Field label="Venue" name="venue" required={false} maxLength={200} />
       </div>
-      <Paste id="timeline" label="Timeline" value={timeline} onChange={setTimeline} hint="Paste it from anywhere, one part on a line. Names in brackets are the suppliers who need to know." example={() => { setTimeline(example.timeline); setPeople(example.suppliers); }} />
+      <Paste id="timeline" label="Timeline" value={timeline} onChange={setTimeline} hint="Paste it from anywhere, one part on a line. Names in brackets are the vendors who need to know." example={() => { setTimeline(example.timeline); setPeople(example.suppliers); }} />
       {t.skipped.length > 0 && <div className="notice"><p>We could not read {plural(t.skipped.length, "line")}. Start each line with a time, or leave them out.</p><ul>{t.skipped.map((s) => <li key={s.line}>Line {s.line}: {s.text}</li>)}</ul></div>}
       {t.guessed && <p className="notice">Some times had no AM or PM. We guessed from the order of the day, so please check them below.</p>}
-      <Paste id="people" label="Suppliers" value={people} onChange={setPeople} hint="One on a line: name, what they do, phone, email. You can add these later." />
-      {c.skipped.length > 0 && <div className="notice"><p>We could not read {plural(c.skipped.length, "supplier line")}:</p><ul>{c.skipped.map((s) => <li key={s.line}>Line {s.line}: {s.text}</li>)}</ul></div>}
+      <Paste id="people" label="Vendors" value={people} onChange={setPeople} hint="One on a line: name, what they do, phone, email. You can add these later." />
+      {c.skipped.length > 0 && <div className="notice"><p>We could not read {plural(c.skipped.length, "vendor line")}:</p><ul>{c.skipped.map((s) => <li key={s.line}>Line {s.line}: {s.text}</li>)}</ul></div>}
       {items.length > 0 && <section className="preview" aria-labelledby="pv">
         <h2 id="pv">What we read</h2>
         <p>We also worked out what waits for what, and what can be shortened. You can change all of it on the next page.</p>
-        {added.length > 0 && <p className="notice">{added.map((a) => a.name).join(", ")}: in the timeline, but without a phone number or email. Add them under Suppliers so they can be told.</p>}
+        {added.length > 0 && <p className="notice">{added.map((a) => a.name).join(", ")}: in the timeline, but without a phone number or email. Add them under Vendors so they can be told.</p>}
         {problems.length > 0 && <ul className="notice">{problems.map((p) => <li key={p.text}>{p.text}.</li>)}</ul>}
         <div className="preview-both">
           <table className="read"><thead><tr><th scope="col">Start</th><th scope="col">Part</th><th scope="col">Length</th></tr></thead><tbody>{day.map((i) => (

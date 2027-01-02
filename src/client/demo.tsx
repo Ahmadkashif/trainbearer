@@ -21,7 +21,7 @@ export function Demo({ items, suppliers }: { items: Item[]; suppliers: Supplier[
     <section className="hero" aria-labelledby="hero">
       <div className="hero-words">
         <h1 id="hero">The ceremony starts <output>{by}</output> minutes late. The venue still closes at 11.</h1>
-        <p>Trainbearer works out the rest of the wedding day, shows what each choice costs, and gives every supplier their own new times.</p>
+        <p>Trainbearer works out the rest of the wedding day, shows what each choice costs, and gives every vendor their own new times.</p>
         <div className="hero-act"><a className="button big" href="/sign-up">Start a free trial</a><Do path="/api/sample" then="/app">Try it with sample data</Do></div>
       </div>
       <div className="chips hero-chips" role="group" aria-label="How late is the ceremony?">
@@ -40,7 +40,7 @@ export function Demo({ items, suppliers }: { items: Item[]; suppliers: Supplier[
         <div>
           <h2>What the caterer gets</h2>
           <blockquote className="bubble">{text?.text}</blockquote>
-          <p>{told.length} of {suppliers.length} suppliers need a message. The rest keep their times.</p>
+          <p>{told.length} of {suppliers.length} vendors need a message. The rest keep their times.</p>
         </div>
       </div>
       <p>The day above is made up. The sums are done by the product itself, in your browser.</p>

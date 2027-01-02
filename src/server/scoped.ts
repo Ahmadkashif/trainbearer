@@ -29,11 +29,12 @@ const value = (v: unknown): Value => (v === undefined ? null : typeof v === "boo
  */
 export function scoped(workspaceId: string) {
   return {
-    list<T = Row>(table: string, { where = {}, order = "created_at", desc = false, limit = 1000, offset = 0 }: { where?: Row; order?: string; desc?: boolean; limit?: number; offset?: number } = {}): T[] {
+    /** Rows with the same value in `order` come by id, or with `added` in the order they were added. */
+    list<T = Row>(table: string, { where = {}, order = "created_at", desc = false, added = false, limit = 1000, offset = 0 }: { where?: Row; order?: string; desc?: boolean; added?: boolean; limit?: number; offset?: number } = {}): T[] {
       const keys = check(table, Object.keys(where));
       check(table, [order]);
       const extra = keys.map((k) => ` and "${k}" is ?`).join("");
-      return db().prepare(`select * from "${table}" where workspace_id = ?${extra} order by "${order}" ${desc ? "desc" : "asc"}, id limit ? offset ?`)
+      return db().prepare(`select * from "${table}" where workspace_id = ?${extra} order by "${order}" ${desc ? "desc" : "asc"}, ${added ? `rowid ${desc ? "desc" : "asc"}` : "id"} limit ? offset ?`)
         .all(workspaceId, ...keys.map((k) => value(where[k])), limit, offset) as T[];
     },
     count(table: string): number {
